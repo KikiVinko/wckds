@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>wckds · Roblox Game Studio</title>
+  <meta name="description" content="wckds is a Roblox game studio. Play Inflate a Pet, Steal a Package and The Hive.">
+  <meta property="og:title" content="wckds · Roblox Game Studio">
+  <meta property="og:description" content="Play Inflate a Pet, Steal a Package and The Hive on Roblox.">
+  <meta property="og:image" content="images/wckds-logo.png">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="images/wckds-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #000;
+      --bg-2: #0b0b0b;
+      --card: #121212;
+      --card-2: #1a1a1a;
+      --line: #262626;
+      --text: #f5f5f5;
+      --muted: #9a9a9a;
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    h1, h2, h3, .display, .btn, .stat b, .nav-name { font-family: "Unbounded", "Inter", sans-serif; }
+    ::selection { background: #fff; color: #000; }
+
+    .wrap { width: min(1160px, 100% - 40px); margin-inline: auto; }
+
+    /* ---------- NAV ---------- */
+    nav {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(0, 0, 0, .75);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid #161616;
+    }
+    nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand img { width: 40px; height: 40px; border-radius: 10px; }
+    .nav-name { font-weight: 700; font-size: 1.2rem; letter-spacing: -.02em; }
+    nav ul { display: flex; gap: 4px; list-style: none; align-items: center; }
+    nav ul a {
+      text-decoration: none; font-weight: 600; color: var(--muted); font-size: .95rem;
+      padding: 8px 14px; border-radius: 999px; transition: color .2s, background .2s;
+    }
+    nav ul a:hover { color: var(--text); background: #161616; }
+    nav ul a.nav-cta { background: #fff; color: #000; }
+    nav ul a.nav-cta:hover { background: #ddd; }
+
+    /* ---------- BUTTONS ---------- */
+    .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: .95rem; text-decoration: none;
+      padding: 15px 26px; border-radius: 999px; border: 1px solid transparent;
+      transition: transform .15s, background .2s, border-color .2s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-white { background: #fff; color: #000; }
+    .btn-white:hover { background: #e6e6e6; }
+    .btn-ghost { border-color: #333; color: var(--text); }
+    .btn-ghost:hover { border-color: #fff; }
+
+    /* ---------- HERO ---------- */
+    .hero { position: relative; overflow: hidden; padding: 70px 0 40px; }
+    .hero::before { /* faint grid */
+      content: ""; position: absolute; inset: 0;
+      background-image:
+        linear-gradient(#141414 1px, transparent 1px),
+        linear-gradient(90deg, #141414 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse at 70% 40%, #000 0%, transparent 70%);
+      -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 0%, transparent 70%);
+    }
+    .hero .wrap { position: relative; }
+    .hero .hero-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 30px; align-items: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid #2a2a2a; border-radius: 999px; padding: 6px 14px;
+      font-size: .85rem; font-weight: 600; color: var(--muted); margin-bottom: 24px;
+    }
+    .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: #3ee07a; box-shadow: 0 0 10px #3ee07a; }
+    .hero h1 {
+      font-size: clamp(4rem, 13vw, 9.5rem); font-weight: 900;
+      line-height: .9; letter-spacing: -.05em; margin-bottom: 24px;
+    }
+    .hero .lead { font-size: 1.2rem; color: #c8c8c8; max-width: 500px; margin-bottom: 34px; }
+
+    .hero-logo { position: relative; justify-self: center; }
+    .hero-logo img {
+      width: min(440px, 75vw);
+      animation: bob 6s ease-in-out infinite;
+      /* logo has a black background, so it melts into the page */
+    }
+    .hero-logo::after { /* soft glow behind the W */
+      content: ""; position: absolute; inset: 20%; z-index: -1;
+      background: radial-gradient(circle, rgba(255, 255, 255, .14), transparent 70%);
+      filter: blur(30px);
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-14px) rotate(1deg); }
+    }
+
+    .studio-stats {
+      position: relative; margin-top: 60px;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+    }
+    .studio-stats .stat { padding: 24px; background: var(--bg-2); }
+    .studio-stats .stat + .stat { border-left: 1px solid var(--line); }
+    .stat b { display: block; font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+    .stat small { color: var(--muted); font-weight: 500; font-size: .9rem; }
+
+    /* ---------- SCREENSHOT MARQUEE ---------- */
+    .marquee { overflow: hidden; padding: 50px 0 20px; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+    .marquee-track { display: flex; gap: 16px; width: max-content; animation: scroll 60s linear infinite; }
+    .marquee:hover .marquee-track { animation-play-state: paused; }
+    .marquee img { width: 320px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; border: 1px solid var(--line); }
+    @keyframes scroll { to { transform: translateX(-50%); } }
+
+    /* ---------- SECTIONS ---------- */
+    section { padding: 90px 0; }
+    .section-head { margin-bottom: 44px; display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; }
+    .kicker { color: var(--muted); font-weight: 600; font-size: .85rem; text-transform: uppercase; letter-spacing: .14em; margin-bottom: 10px; }
+    .section-head h2 { font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 700; letter-spacing: -.04em; line-height: 1.05; }
+    .section-head p { color: var(--muted); max-width: 380px; }
+
+    /* ---------- GAME CARDS ---------- */
+    .games { display: grid; gap: 28px; }
+    .game {
+      --accent: #fff;
+      position: relative;
+      display: grid; grid-template-columns: 1.15fr 1fr;
+      background: var(--card); border: 1px solid var(--line); border-radius: 30px; overflow: hidden;
+      transition: border-color .3s;
+    }
+    .game:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+    .game::before { /* accent glow */
+      content: ""; position: absolute; width: 500px; height: 500px; right: -180px; top: -220px;
+      background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent), transparent 65%);
+      pointer-events: none;
+    }
+    .game.flip { grid-template-columns: 1fr 1.15fr; }
+    .game.flip .game-media { order: 2; }
+    .game.flip::before { right: auto; left: -180px; }
+
+    .game-media { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .stage { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #000; }
+    .main-shot { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+    .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .big-play {
+      position: absolute; inset: 0; margin: auto; width: 84px; height: 84px; border-radius: 50%;
+      border: none; cursor: pointer; font-size: 1.8rem; padding-left: 6px;
+      background: var(--accent); color: #000; box-shadow: 0 10px 40px rgba(0, 0, 0, .5);
+      transition: transform .2s;
+    }
+    .big-play:hover { transform: scale(1.08); }
+    .big-play[hidden] { display: none; }
+    .video-label {
+      position: absolute; left: 14px; bottom: 14px; pointer-events: none;
+      background: rgba(0, 0, 0, .7); backdrop-filter: blur(6px);
+      font-size: .8rem; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+    }
+    .video-label[hidden] { display: none; }
+    .thumbs { display: grid; grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); gap: 8px; }
+    .thumbs button { position: relative; }
+    .mini-play {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      background: rgba(0, 0, 0, .35); color: #fff; font-size: 1.1rem;
+    }
+    .thumbs button {
+      padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden;
+      background: none; cursor: pointer; opacity: .55; transition: opacity .2s, border-color .2s;
+    }
+    .thumbs button:hover { opacity: .9; }
+    .thumbs button.active { opacity: 1; border-color: var(--accent); }
+    .thumbs img { aspect-ratio: 16 / 9; object-fit: cover; width: 100%; }
+
+    .game-body { position: relative; padding: 36px 36px 32px; display: flex; flex-direction: column; }
+    .game-top { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+    .game-top img { width: 72px; height: 72px; border-radius: 18px; border: 1px solid var(--line); }
+    .game-top h3 { font-size: 1.7rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+    .game-top small { color: var(--muted); font-weight: 500; }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .badge {
+      font-size: .78rem; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+      background: var(--card-2); color: #cfcfcf; border: 1px solid var(--line);
+    }
+    .badge.hot { background: var(--accent); color: #000; border-color: transparent; }
+
+    .game-body > p { color: #c4c4c4; margin-bottom: 18px; }
+    .features { list-style: none; display: grid; gap: 9px; margin-bottom: 26px; color: #d6d6d6; font-size: .95rem; }
+    .features li { display: flex; gap: 10px; }
+    .features li span { flex: none; }
+
+    .game-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: auto 0 22px; }
+    .game-stats .stat { background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+    .game-stats .stat b { font-size: 1.25rem; }
+    .game-stats .stat small { font-size: .8rem; }
+
+    .btn-play { background: var(--accent); color: #000; align-self: flex-start; }
+    .btn-play:hover { filter: brightness(1.1); }
+
+    .teaser {
+      margin-top: 18px; padding: 14px 18px; border-left: 3px solid var(--accent);
+      background: var(--card-2); border-radius: 0 12px 12px 0;
+      font-style: italic; color: #d6d6d6; font-size: .95rem;
+    }
+
+    /* per-game accent colours (pulled from each game's art) */
+    .game.inflate { --accent: #ff5864; }
+    .game.steal   { --accent: #ffc531; }
+    .game.hive    { --accent: #ffa928; }
+
+    /* ---------- ABOUT ---------- */
+    .about { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+    .about h2 { font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 700; letter-spacing: -.04em; line-height: 1.1; }
+    .about-text p { color: #c4c4c4; font-size: 1.08rem; margin-bottom: 16px; }
+    .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 50px; }
+    .pillar { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+    .pillar .icon { font-size: 1.8rem; margin-bottom: 12px; }
+    .pillar h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+    .pillar p { color: var(--muted); font-size: .95rem; }
+
+    /* ---------- JOIN ---------- */
+    .join {
+      position: relative; overflow: hidden; text-align: center;
+      border: 1px solid var(--line); border-radius: 36px; padding: 80px 30px;
+      background: radial-gradient(ellipse at top, #1c1c1c, #070707 70%);
+    }
+    .join img { width: 96px; margin: 0 auto 24px; border-radius: 22px; }
+    .join h2 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; letter-spacing: -.04em; line-height: 1.1; margin-bottom: 14px; }
+    .join p { color: #bdbdbd; max-width: 520px; margin: 0 auto 32px; font-size: 1.05rem; }
+    .join .btns { justify-content: center; }
+
+    footer { padding: 40px 0 50px; color: #6d6d6d; font-size: .9rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center; }
+    footer .brand img { width: 28px; height: 28px; border-radius: 7px; }
+    footer .nav-name { font-size: 1rem; color: var(--text); }
+    footer a { color: #9a9a9a; text-decoration: none; }
+    footer a:hover { color: #fff; }
+
+    /* ---------- LIGHTBOX ---------- */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 60; display: none; place-items: center;
+      background: rgba(0, 0, 0, .92); padding: 20px; cursor: zoom-out;
+    }
+    .lightbox.open { display: grid; }
+    .lightbox img { max-height: 90vh; border-radius: 16px; }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 900px) {
+      .hero { padding-top: 40px; }
+      .hero .hero-grid { grid-template-columns: 1fr; text-align: center; }
+      .hero .lead { margin-inline: auto; }
+      .hero .btns, .eyebrow { justify-content: center; }
+      .hero-logo { order: -1; }
+      .hero-logo img { width: min(240px, 60vw); }
+      .studio-stats { grid-template-columns: repeat(2, 1fr); }
+      .studio-stats .stat:nth-child(3) { border-left: none; }
+      .studio-stats .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .game, .game.flip { grid-template-columns: 1fr; }
+      .game.flip .game-media { order: 0; }
+      .game-body { padding: 24px 22px 26px; }
+      .about { grid-template-columns: 1fr; gap: 24px; }
+      .pillars { grid-template-columns: 1fr; }
+      nav ul li:not(:last-child) { display: none; }
+    }
+    @media (max-width: 480px) {
+      .game-stats { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      .game-stats .stat { padding: 10px; }
+      .marquee img { width: 240px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="wrap">
+      <a href="#top" class="brand">
+        <img src="images/wckds-logo.png" alt="wckds logo">
+        <span class="nav-name">wckds</span>
+      </a>
+      <ul>
+        <li><a href="#games">Games</a></li>
+        <li><a href="#about">Studio</a></li>
+        <li><a class="nav-cta" href="https://www.roblox.com/communities/35952794/wckds" target="_blank" rel="noopener">Join group</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- =========================== HERO =========================== -->
+  <header class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow"><span class="dot"></span> Roblox game studio</span>
+        <h1>wckds</h1>
+        <!-- ✏️ EDIT: your studio's one-liner -->
+        <p class="lead">We make Roblox games you can jump into in seconds and keep coming back to. Pets, packages, bees and whatever comes next.</p>
+        <div class="btns">
+          <a class="btn btn-white" href="#games">Play our games →</a>
+          <a class="btn btn-ghost" href="https://www.roblox.com/communities/35952794/wckds" target="_blank" rel="noopener">Join the community</a>
+        </div>
+      </div>
+      <div class="hero-logo">
+        <img src="images/wckds-logo.png" alt="wckds logo, a white W">
+      </div>
+    </div>
+
+    <!-- ✏️ Stats are a snapshot (December 2026): update them from Roblox now and then -->
+    <div class="wrap">
+      <div class="studio-stats">
+        <div class="stat"><b>3</b><small>games live</small></div>
+        <div class="stat"><b>10K+</b><small>total visits</small></div>
+        <div class="stat"><b>170+</b><small>favorites</small></div>
+        <div class="stat"><b>33</b><small>community members</small></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- scrolling strip of screenshots (the list is duplicated so it loops smoothly) -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <img src="images/inflate-a-pet-1.png" alt=""><img src="images/steal-a-package-1.png" alt=""><img src="images/the-hive-1.png" alt=""><img src="images/inflate-a-pet-2.png" alt=""><img src="images/steal-a-package-2.png" alt=""><img src="images/the-hive-2.png" alt=""><img src="images/inflate-a-pet-3.png" alt=""><img src="images/steal-a-package-3.png" alt=""><img src="images/the-hive-3.png" alt="">
+      <img src="images/inflate-a-pet-1.png" alt=""><img src="images/steal-a-package-1.png" alt=""><img src="images/the-hive-1.png" alt=""><img src="images/inflate-a-pet-2.png" alt=""><img src="images/steal-a-package-2.png" alt=""><img src="images/the-hive-2.png" alt=""><img src="images/inflate-a-pet-3.png" alt=""><img src="images/steal-a-package-3.png" alt=""><img src="images/the-hive-3.png" alt="">
+    </div>
+  </div>
+
+  <main>
+
+    <!-- =========================== GAMES =========================== -->
+    <section id="games">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Our games</div>
+            <h2>Now playing<br>on Roblox</h2>
+          </div>
+          <p>Free to play. Jump in solo or bring your friends.</p>
+        </div>
+
+        <div class="games">
+
+          <!-- ---------- INFLATE A PET ---------- -->
+          <article class="game inflate">
+            <div class="game-media">
+              <div class="stage">
+                <img class="main-shot" src="images/inflate-a-pet-1.png" alt="Inflate a Pet: players in a snowy world holding pet balloons">
+              </div>
+              <div class="thumbs">
+                <button class="active" data-src="images/inflate-a-pet-1.png" aria-label="Screenshot 1"><img src="images/inflate-a-pet-1.png" alt=""></button>
+                <button data-src="images/inflate-a-pet-2.png" aria-label="Screenshot 2"><img src="images/inflate-a-pet-2.png" alt=""></button>
+                <button data-src="images/inflate-a-pet-3.png" aria-label="Screenshot 3"><img src="images/inflate-a-pet-3.png" alt=""></button>
+              </div>
+            </div>
+            <div class="game-body">
+              <div class="game-top">
+                <img src="images/inflate-a-pet-icon.png" alt="">
+                <div>
+                  <h3>Inflate a Pet</h3>
+                  <small>Released November 2026</small>
+                </div>
+              </div>
+              <div class="badges">
+                <span class="badge hot">🎈 Newest</span>
+                <span class="badge">Simulator</span>
+                <span class="badge">Up to 8 players</span>
+              </div>
+              <p>Blow up pet balloons and float past space. Hit the zone to keep floating, or miss it and POP. The higher you float, the rarer your pet gets, all the way up to Divine.</p>
+              <ul class="features">
+                <li><span>🐶</span> 60+ pet balloons, from Puppy to Void Serpent</li>
+                <li><span>☁️</span> 40+ sky worlds: storms, space, the Moon, black holes</li>
+                <li><span>🔮</span> Merge 3 of a pet for a shot at the next rarity</li>
+                <li><span>⭐</span> Rebirths, events, daily quests and leaderboards</li>
+              </ul>
+              <div class="game-stats">
+                <div class="stat"><b>2K+</b><small>visits</small></div>
+                <div class="stat"><b>71</b><small>favorites</small></div>
+                <div class="stat"><b>60+</b><small>pets</small></div>
+              </div>
+              <a class="btn btn-play" href="https://www.roblox.com/games/111351325823435/Inflate-a-Pet" target="_blank" rel="noopener">▶ Play on Roblox</a>
+            </div>
+          </article>
+
+          <!-- ---------- STEAL A PACKAGE ---------- -->
+          <article class="game steal flip">
+            <div class="game-media">
+              <!-- 🎬 VIDEO: to change it, replace the YouTube ID (S3UpgHBZk9g) everywhere in this card -->
+              <div class="stage">
+                <img class="main-shot" src="https://i.ytimg.com/vi/S3UpgHBZk9g/maxresdefault.jpg" alt="Steal a Package video">
+                <button class="big-play" aria-label="Play the Steal a Package video">▶</button>
+                <span class="video-label">▶ Watch the video</span>
+              </div>
+              <div class="thumbs">
+                <button class="active" data-video="S3UpgHBZk9g" data-title="Steal a Package" aria-label="Video"><img src="https://i.ytimg.com/vi/S3UpgHBZk9g/mqdefault.jpg" alt=""><span class="mini-play">▶</span></button>
+                <button data-src="images/steal-a-package-1.png" data-alt="Steal a Package: a worker sneaking a golden jackpot package off the conveyor belt" aria-label="Screenshot 1"><img src="images/steal-a-package-1.png" alt=""></button>
+                <button data-src="images/steal-a-package-2.png" aria-label="Screenshot 2"><img src="images/steal-a-package-2.png" alt=""></button>
+                <button data-src="images/steal-a-package-3.png" aria-label="Screenshot 3"><img src="images/steal-a-package-3.png" alt=""></button>
+                <button data-src="images/steal-a-package-4.png" aria-label="Screenshot 4"><img src="images/steal-a-package-4.png" alt=""></button>
+              </div>
+            </div>
+            <div class="game-body">
+              <div class="game-top">
+                <img src="images/steal-a-package-icon.png" alt="">
+                <div>
+                  <h3>Steal a Package</h3>
+                  <small>Released November 2026</small>
+                </div>
+              </div>
+              <div class="badges">
+                <span class="badge hot">🔥 Most played</span>
+                <span class="badge">Simulator</span>
+                <span class="badge">Up to 6 players</span>
+              </div>
+              <p>You're the new worker at a busy parcel sorting hall. Sort packages into the right crate and get paid, or hide the good ones under your belt when the boss isn't looking.</p>
+              <ul class="features">
+                <li><span>👀</span> Watch the boss and don't get caught stealing</li>
+                <li><span>🥽</span> X-ray goggles show what's inside every box</li>
+                <li><span>📖</span> Collect all 50 items in the Index</li>
+                <li><span>🎁</span> 5 events, including Gold Rush and Santa's Presents</li>
+              </ul>
+              <div class="game-stats">
+                <div class="stat"><b>7.6K+</b><small>visits</small></div>
+                <div class="stat"><b>98</b><small>favorites</small></div>
+                <div class="stat"><b>50</b><small>items</small></div>
+              </div>
+              <a class="btn btn-play" href="https://www.roblox.com/games/83756787527832/Steal-a-Package" target="_blank" rel="noopener">▶ Play on Roblox</a>
+            </div>
+          </article>
+
+          <!-- ---------- THE HIVE ---------- -->
+          <article class="game hive">
+            <div class="game-media">
+              <!-- 🎬 VIDEO: to change it, replace the YouTube ID (EQEVY6au24I) everywhere in this card -->
+              <div class="stage">
+                <img class="main-shot" src="https://i.ytimg.com/vi/EQEVY6au24I/maxresdefault.jpg" alt="The Hive video">
+                <button class="big-play" aria-label="Play The Hive video">▶</button>
+                <span class="video-label">▶ Watch the video</span>
+              </div>
+              <div class="thumbs">
+                <button class="active" data-video="EQEVY6au24I" data-title="The Hive" aria-label="Video"><img src="https://i.ytimg.com/vi/EQEVY6au24I/mqdefault.jpg" alt=""><span class="mini-play">▶</span></button>
+                <button data-src="images/the-hive-1.png" data-alt="The Hive: a blocky bee flying past the dock" aria-label="Screenshot 1"><img src="images/the-hive-1.png" alt=""></button>
+                <button data-src="images/the-hive-2.png" aria-label="Screenshot 2"><img src="images/the-hive-2.png" alt=""></button>
+                <button data-src="images/the-hive-3.png" aria-label="Screenshot 3"><img src="images/the-hive-3.png" alt=""></button>
+                <button data-src="images/the-hive-4.png" aria-label="Screenshot 4"><img src="images/the-hive-4.png" alt=""></button>
+                <button data-src="images/the-hive-5.png" aria-label="Screenshot 5"><img src="images/the-hive-5.png" alt=""></button>
+              </div>
+            </div>
+            <div class="game-body">
+              <div class="game-top">
+                <img src="images/the-hive-icon.png" alt="">
+                <div>
+                  <h3>The Hive</h3>
+                  <small>Released April 2026</small>
+                </div>
+              </div>
+              <div class="badges">
+                <span class="badge hot">🐝 Our first game</span>
+                <span class="badge">Tycoon / Crafting</span>
+                <span class="badge">Up to 20 players</span>
+              </div>
+              <p>Turn an ocean rig into a buzzing island. Gather fresh ingredients, craft goods and fill orders as they come in. Every delivery brings you closer to your next big unlock.</p>
+              <ul class="features">
+                <li><span>📦</span> Fill incoming orders for Cash and Tokens</li>
+                <li><span>🛠️</span> Branching skill tree: recipes, stands, animals</li>
+                <li><span>🌿</span> Grow fruit trees, greenery and farm animals</li>
+                <li><span>🏠</span> Build solo or with friends, and claim your own apartment</li>
+              </ul>
+              <div class="game-stats">
+                <div class="stat"><b>900+</b><small>visits</small></div>
+                <div class="stat"><b>86%</b><small>liked</small></div>
+                <div class="stat"><b>20</b><small>per server</small></div>
+              </div>
+              <a class="btn btn-play" href="https://www.roblox.com/games/116192223553235/The-Hive" target="_blank" rel="noopener">▶ Play on Roblox</a>
+              <div class="teaser">…but beneath the busy wings and growing gardens, one question remains: what is WCKDS really building out here?</div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================== ABOUT =========================== -->
+    <!-- ✏️ EDIT: tell people about your studio in your own words -->
+    <section id="about" style="background: var(--bg-2); border-block: 1px solid #161616;">
+      <div class="wrap">
+        <div class="about">
+          <div>
+            <div class="kicker">The studio</div>
+            <h2>Small studio.<br>Big ideas.</h2>
+          </div>
+          <div class="about-text">
+            <p>wckds is an independent Roblox studio. We build games with simple ideas that are easy to pick up: blow up a balloon, sneak a package, fill an order. Then we stack them with collecting, upgrades and events that keep you coming back.</p>
+            <p>Every game gets regular updates, and our community helps decide what comes next.</p>
+          </div>
+        </div>
+
+        <div class="pillars">
+          <div class="pillar">
+            <div class="icon">⚡</div>
+            <h3>Easy to start</h3>
+            <p>One idea you get in seconds, playable on PC, phone and tablet.</p>
+          </div>
+          <div class="pillar">
+            <div class="icon">🔁</div>
+            <h3>Hard to stop</h3>
+            <p>Rarities, upgrades, rebirths and collections to chase.</p>
+          </div>
+          <div class="pillar">
+            <div class="icon">🎉</div>
+            <h3>Always updating</h3>
+            <p>Events, limited-time items and new content as we go.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================== JOIN =========================== -->
+    <section id="join">
+      <div class="wrap">
+        <div class="join">
+          <img src="images/wckds-logo.png" alt="">
+          <h2>Join the wckds community</h2>
+          <p>Get group rewards in our games, hear about updates first and help test what we're building next.</p>
+          <div class="btns">
+            <a class="btn btn-white" href="https://www.roblox.com/communities/35952794/wckds" target="_blank" rel="noopener">Join on Roblox →</a>
+            <!-- ✏️ EDIT: add a Discord / YouTube / email link here, or delete this button -->
+            <!-- <a class="btn btn-ghost" href="https://discord.gg/YOUR-INVITE" target="_blank" rel="noopener">Discord</a> -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <a href="#top" class="brand">
+        <img src="images/wckds-logo.png" alt="">
+        <span class="nav-name">wckds</span>
+      </a>
+      <span>© 2026 wckds. Not affiliated with Roblox Corporation.</span>
+      <a href="https://www.roblox.com/communities/35952794/wckds" target="_blank" rel="noopener">Roblox group ↗</a>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt=""></div>
+
+  <script>
+    // Gallery: each game card has a big "stage" plus thumbnails.
+    // A thumbnail with data-video="YOUTUBE_ID" plays that video; data-src="image.png" shows a screenshot.
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+
+    document.querySelectorAll('.game').forEach(game => {
+      const stage = game.querySelector('.stage');
+      const main = stage.querySelector('.main-shot');
+      const bigPlay = stage.querySelector('.big-play');
+      const label = stage.querySelector('.video-label');
+
+      const playVideo = btn => {
+        const frame = document.createElement('iframe');
+        frame.src = `https://www.youtube-nocookie.com/embed/${btn.dataset.video}?autoplay=1&rel=0`;
+        frame.title = btn.dataset.title || 'Game video';
+        frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        frame.allowFullscreen = true;
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        stage.appendChild(frame);
+        if (bigPlay) bigPlay.hidden = true;
+        if (label) label.hidden = true;
+      };
+
+      const select = (btn, autoplay) => {
+        stage.querySelector('iframe')?.remove();   // stop any video that is playing
+        game.querySelector('.thumbs .active')?.classList.remove('active');
+        btn.classList.add('active');
+        if (btn.dataset.video) {
+          main.src = `https://i.ytimg.com/vi/${btn.dataset.video}/maxresdefault.jpg`;
+          if (autoplay) playVideo(btn);
+        } else {
+          main.src = btn.dataset.src;
+          if (btn.dataset.alt) main.alt = btn.dataset.alt;
+          if (bigPlay) bigPlay.hidden = true;
+          if (label) label.hidden = true;
+        }
+      };
+
+      game.querySelectorAll('.thumbs button').forEach(btn => {
+        btn.addEventListener('click', () => select(btn, true));
+      });
+
+      const active = () => game.querySelector('.thumbs .active');
+      bigPlay?.addEventListener('click', () => playVideo(active()));
+
+      // Click the big picture: play the video, or open the screenshot full size
+      main.addEventListener('click', () => {
+        if (active()?.dataset.video) return playVideo(active());
+        lightboxImg.src = main.src;
+        lightboxImg.alt = main.alt;
+        lightbox.classList.add('open');
+      });
+    });
+
+    lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') lightbox.classList.remove('open'); });
+  </script>
+</body>
+</html>
